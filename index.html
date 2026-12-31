@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flash Arcade — уеб емулатор</title>
+<meta name="description" content="Играй Drago Adventure, Dutchman's Dash и Hobo директно в браузъра, на цял екран и с телефонни контроли.">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: #0d0a1a; color: #f2efff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { min-height: 100dvh; background:
+    radial-gradient(900px 500px at 50% -10%, #3b1d7a 0%, transparent 60%),
+    radial-gradient(700px 400px at 90% 110%, #123a6b 0%, transparent 55%), #0d0a1a; }
+  header { text-align: center; padding: 28px 16px 6px; }
+  header h1 { margin: 0; font-size: clamp(28px, 7vw, 44px); letter-spacing: .5px; }
+  header h1 .zap { color: #ffd23f; }
+  header p { margin: 8px 0 0; color: #b9b3dd; font-size: 15px; }
+  main { max-width: 980px; margin: 0 auto; padding: 18px 14px 40px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: linear-gradient(160deg, #221845, #171130); border: 1px solid #3a2a72;
+    border-radius: 18px; padding: 22px 18px 18px; text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,.45); }
+  .card .icon { font-size: 56px; line-height: 1; }
+  .card h2 { margin: 12px 0 4px; font-size: 21px; }
+  .card p { margin: 0 0 4px; color: #b9b3dd; font-size: 14px; min-height: 38px; }
+  .card .meta { color: #7e76b8; font-size: 12px; margin-bottom: 14px; }
+  .play { display: inline-block; width: 100%; padding: 15px; border: 0; border-radius: 12px;
+    background: linear-gradient(180deg, #ffd23f, #f5a623); color: #2a1a00;
+    font-size: 18px; font-weight: 800; cursor: pointer; }
+  .play:active { transform: scale(.98); }
+
+  .upload { margin-top: 18px; text-align: center; color: #b9b3dd; font-size: 14px; }
+  .upload label { display: inline-block; padding: 12px 20px; border: 1px dashed #5a48a8;
+    border-radius: 12px; cursor: pointer; color: #d9d3ff; font-weight: 600; }
+  footer { text-align: center; color: #6f68a6; font-size: 12px; padding: 0 16px 28px; }
+  footer a { color: #9a8fe0; }
+
+  /* ---- player ---- */
+  #playerView { display: none; }
+  #playerView.open { display: block; }
+  .bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .bar h2 { margin: 0; font-size: 20px; flex: 1; min-width: 140px; }
+  .btn { padding: 12px 16px; border-radius: 12px; border: 1px solid #3a2a72;
+    background: #221845; color: #f2efff; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .btn:active { transform: scale(.97); }
+  .btn.big { background: linear-gradient(180deg, #ffd23f, #f5a623); color: #2a1a00; border: 0;
+    font-size: 17px; padding: 14px 22px; }
+
+  #stageWrap { position: relative; background: #000; border-radius: 14px; overflow: hidden;
+    border: 1px solid #3a2a72; }
+  #stage { width: 100%; aspect-ratio: var(--ar, 4 / 3); max-height: 78dvh; margin: 0 auto; }
+  #stage ruffle-player { width: 100%; height: 100%; display: block; }
+  #stageWrap:fullscreen, #stageWrap:-webkit-full-screen { border: 0; border-radius: 0; }
+  #stageWrap:fullscreen #stage, #stageWrap:-webkit-full-screen #stage {
+    width: 100vw; height: 100dvh; max-height: none; aspect-ratio: auto; }
+  #exitFs { display: none; position: absolute; top: calc(10px + env(safe-area-inset-top));
+    right: 12px; z-index: 30; width: 48px; height: 48px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.55); color: #fff;
+    font-size: 20px; cursor: pointer; }
+  #stageWrap:fullscreen #exitFs, #stageWrap:-webkit-full-screen #exitFs { display: block; }
+
+  /* ---- touch controls ---- */
+  #touch { position: absolute; inset: auto 0 0 0; z-index: 20; display: none;
+    justify-content: space-between; align-items: flex-end;
+    padding: 0 calc(10px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom))
+             calc(10px + env(safe-area-inset-left));
+    pointer-events: none; }
+  #touch.on { display: flex; }
+  .cluster { display: flex; gap: 10px; align-items: flex-end; pointer-events: none; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(2, 58px); gap: 6px; }
+  .tbtn { pointer-events: auto; width: 58px; height: 58px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.4); background: rgba(20,14,48,.55); color: #fff;
+    font-size: 22px; font-weight: 800; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .tbtn.act { width: 68px; height: 68px; font-size: 17px;
+    background: rgba(245,166,35,.65); border-color: rgba(255,210,63,.8); }
+  .tbtn.held { background: rgba(255,210,63,.85); color: #2a1a00; }
+  .dpad .up { grid-column: 2; } .dpad .left { grid-column: 1; grid-row: 2; }
+  .dpad .down { grid-column: 2; grid-row: 2; } .dpad .right { grid-column: 3; grid-row: 2; }
+  .hint { color: #8d85c4; font-size: 13px; margin-top: 12px; line-height: 1.55; }
+  .hint b { color: #cfc8f5; }
+  @media (max-width: 560px) {
+    .dpad { grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 52px); }
+    .tbtn { width: 52px; height: 52px; } .tbtn.act { width: 62px; height: 62px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="zap">⚡</span> Flash Arcade</h1>
+  <p>Трите игри, директно в браузъра — с телефонни контроли и цял екран.</p>
+</header>
+<main>
+  <section id="menu">
+    <div class="cards">
+      <div class="card">
+        <div class="icon">🐲</div>
+        <h2>Drago Adventure</h2>
+        <p>Малкото драконче и четирите стихии през 7 свята.</p>
+        <div class="meta">580×380 · стрелки + X</div>
+        <button class="play" data-game="drago">▶ Играй</button>
+      </div>
+      <div class="card">
+        <div class="icon">🏃</div>
+        <h2>Dutchman's Dash</h2>
+        <p>Спаси Гари от Летящия холандец и бягай обратно с Патрик.</p>
+        <div class="meta">600×300 · стрелки + Space</div>
+        <button class="play" data-game="dash">▶ Играй</button>
+      </div>
+      <div class="card">
+        <div class="icon">🥊</div>
+        <h2>Hobo</h2>
+        <p>Уличен бой с юмруци, ритници и комбота.</p>
+        <div class="meta">600×450 · стрелки + A / S</div>
+        <button class="play" data-game="hobo">▶ Играй</button>
+      </div>
+    </div>
+    <div class="upload">
+      <label for="swfFile">📂 Качи свой SWF файл</label>
+      <input id="swfFile" type="file" accept=".swf,application/x-shockwave-flash" hidden>
+      <div style="margin-top:8px">Файлът се пуска само на твоето устройство, не се качва никъде.</div>
+    </div>
+  </section>
+
+  <section id="playerView">
+    <div class="bar">
+      <button class="btn" id="backBtn">← Игрите</button>
+      <h2 id="gameTitle"></h2>
+      <button class="btn" id="touchBtn">🎮 Контроли</button>
+      <button class="btn big" id="fsBtn">⛶ Цял екран</button>
+    </div>
+    <div id="stageWrap">
+      <div id="stage"></div>
+      <button id="exitFs" title="Изход от цял екран">✕</button>
+      <div id="touch">
+        <div class="cluster">
+          <div class="dpad">
+            <button class="tbtn up" data-key="ArrowUp">▲</button>
+            <button class="tbtn left" data-key="ArrowLeft">◀</button>
+            <button class="tbtn down" data-key="ArrowDown">▼</button>
+            <button class="tbtn right" data-key="ArrowRight">▶</button>
+          </div>
+        </div>
+        <div class="cluster" id="actions"></div>
+      </div>
+    </div>
+    <p class="hint" id="hint"></p>
+  </section>
+</main>
+<footer>
+  Емулатор: <a href="https://ruffle.rs" target="_blank" rel="noopener">Ruffle</a> (MIT / Apache-2.0), хостнат локално в сайта.
+  Менютата на игрите се натискат с пръст/мишка. Изход от цял екран: ✕ или ESC.
+</footer>
+
+<script>
+window.RufflePlayer = window.RufflePlayer || {};
+window.RufflePlayer.config = {
+  autoplay: "on",
+  unmuteOverlay: "hidden",
+  letterbox: "on",
+  warnOnUnsupportedContent: false,
+  contextMenu: "off",
+  splashScreen: false,
+  preferredRenderer: "webgl"
+};
+</script>
+<script src="ruffle/ruffle.js"></script>
+<script>
+(function () {
+  "use strict";
+  var GAMES = {
+    drago: { title: "🐲 Drago Adventure", url: "games/drago-adventure.swf", ar: "580 / 380",
+      actions: [{ key: "x", label: "🔥 X" }, { key: " ", label: "␣" }],
+      hint: "<b>Контроли:</b> стрелки за движение, <b>X</b> — огън/действие. Менютата се натискат с пръст. Натисни <b>⛶ Цял екран</b> за игра на целия дисплей." },
+    dash: { title: "🏃 Dutchman's Dash", url: "games/dutchmans-dash.swf", ar: "600 / 300",
+      actions: [{ key: " ", label: "★" }],
+      hint: "<b>Контроли:</b> стрелки за движение, <b>Space / ★</b> — скок и специална способност. Менютата се натискат с пръст. Натисни <b>⛶ Цял екран</b> за игра на целия дисплей." },
+    hobo: { title: "🥊 Hobo", url: "games/hobo.swf", ar: "600 / 450",
+      actions: [{ key: "a", label: "A 👊" }, { key: "s", label: "S 🦶" }],
+      hint: "<b>Контроли:</b> стрелки за движение, <b>A</b> — юмрук, <b>S</b> — ритник, комбота A A S и др. Менютата се натискат с пръст. Натисни <b>⛶ Цял екран</b> за игра на целия дисплей." },
+    custom: { title: "📂 Твоят SWF", url: null, ar: "4 / 3",
+      actions: [{ key: " ", label: "␣" }, { key: "Enter", label: "⏎" }],
+      hint: "<b>Контроли:</b> стрелки + Space/Enter от тъч бутоните, или клавиатура. Менютата се натискат с пръст." }
+  };
+  var KEYCODES = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40,
+    " ": 32, Enter: 13, a: 65, s: 83, x: 88, z: 90 };
+  var stage = document.getElementById("stage");
+  var stageWrap = document.getElementById("stageWrap");
+  var playerView = document.getElementById("playerView");
+  var menu = document.getElementById("menu");
+  var touch = document.getElementById("touch");
+  var actionsBox = document.getElementById("actions");
+  var player = null, current = null, customUrl = null;
+  var held = {};
+
+  function sendKey(key, down) {
+    if (!player) return;
+    var code = key === " " ? "Space" : (key.length === 1 ? "Key" + key.toUpperCase() : key);
+    var ev = new KeyboardEvent(down ? "keydown" : "keyup", {
+      key: key, code: code, bubbles: true, cancelable: true, composed: true
+    });
+    Object.defineProperty(ev, "keyCode", { value: KEYCODES[key] || 0 });
+    Object.defineProperty(ev, "which", { value: KEYCODES[key] || 0 });
+    player.dispatchEvent(ev);
+    if (player.shadowRoot) {
+      var c = player.shadowRoot.querySelector("canvas");
+      if (c) c.dispatchEvent(ev);
+    }
+    document.dispatchEvent(ev);
+  }
+  function press(key, btn) {
+    if (held[key]) return; held[key] = true;
+    if (btn) btn.classList.add("held");
+    sendKey(key, true);
+  }
+  function release(key, btn) {
+    if (!held[key]) return; held[key] = false;
+    if (btn) btn.classList.remove("held");
+    sendKey(key, false);
+  }
+  function bindButton(btn) {
+    var key = btn.getAttribute("data-key");
+    btn.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); btn.setPointerCapture(e.pointerId); press(key, btn);
+    });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (t) {
+      btn.addEventListener(t, function (e) { e.preventDefault(); release(key, btn); });
+    });
+    btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+  document.querySelectorAll(".dpad .tbtn").forEach(bindButton);
+
+  function buildActions(game) {
+    actionsBox.innerHTML = "";
+    game.actions.forEach(function (a) {
+      var b = document.createElement("button");
+      b.className = "tbtn act"; b.textContent = a.label;
+      b.setAttribute("data-key", a.key);
+      actionsBox.appendChild(b); bindButton(b);
+    });
+  }
+
+  function startGame(id) {
+    var game = GAMES[id]; current = game;
+    document.getElementById("gameTitle").textContent = game.title;
+    document.getElementById("hint").innerHTML = game.hint;
+    stage.style.setProperty("--ar", game.ar);
+    buildActions(game);
+    menu.style.display = "none";
+    playerView.classList.add("open");
+    touch.classList.add("on");
+    stage.innerHTML = "";
+    var ruffle = window.RufflePlayer.newest();
+    player = ruffle.createPlayer();
+    stage.appendChild(player);
+    player.load({
+      url: id === "custom" ? customUrl : game.url,
+      autoplay: "on", letterbox: "on", unmuteOverlay: "hidden",
+      warnOnUnsupportedContent: false, contextMenu: "off", splashScreen: false
+    }).catch(function (err) {
+      document.getElementById("hint").innerHTML =
+        "⚠️ Играта не тръгна в емулатора: " + String(err && err.message || err);
+    });
+    player.focus && player.focus();
+    window.scrollTo(0, 0);
+  }
+  function stopGame() {
+    Object.keys(held).forEach(function (k) { if (held[k]) release(k); });
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+    stage.innerHTML = ""; player = null; current = null;
+    playerView.classList.remove("open");
+    menu.style.display = "";
+  }
+  document.querySelectorAll("[data-game]").forEach(function (b) {
+    b.addEventListener("click", function () { startGame(b.getAttribute("data-game")); });
+  });
+  document.getElementById("backBtn").addEventListener("click", stopGame);
+  document.getElementById("swfFile").addEventListener("change", function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    if (customUrl) URL.revokeObjectURL(customUrl);
+    customUrl = URL.createObjectURL(f);
+    GAMES.custom.title = "📂 " + f.name;
+    startGame("custom");
+  });
+
+  /* fullscreen: wrapper, so touch controls stay visible */
+  function toggleFs() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      return;
+    }
+    var req = stageWrap.requestFullscreen || stageWrap.webkitRequestFullscreen;
+    if (req) {
+      var p = req.call(stageWrap);
+      if (p && p.catch) p.catch(function () {});
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock("landscape").catch(function () {});
+      }
+    }
+  }
+  document.getElementById("fsBtn").addEventListener("click", toggleFs);
+  document.getElementById("exitFs").addEventListener("click", toggleFs);
+  document.getElementById("touchBtn").addEventListener("click", function () {
+    touch.classList.toggle("on");
+  });
+
+  /* gamepad -> keys */
+  var padMap = { 14: "ArrowLeft", 15: "ArrowRight", 12: "ArrowUp", 13: "ArrowDown" };
+  var padPrev = {};
+  function pollPad() {
+    requestAnimationFrame(pollPad);
+    if (!player || !navigator.getGamepads) return;
+    var pads = navigator.getGamepads(), pad = null;
+    for (var i = 0; i < pads.length; i++) if (pads[i]) { pad = pads[i]; break; }
+    if (!pad) return;
+    var map = Object.assign({}, padMap);
+    if (current) {
+      if (current.actions[0]) map[0] = current.actions[0].key;      // A
+      if (current.actions[1]) map[2] = current.actions[1].key;      // X
+      map[1] = current.actions[0] ? current.actions[0].key : " ";   // B
+    }
+    Object.keys(map).forEach(function (idx) {
+      var down = !!(pad.buttons[idx] && pad.buttons[idx].pressed);
+      if (down && !padPrev[idx]) press(map[idx]);
+      if (!down && padPrev[idx]) release(map[idx]);
+      padPrev[idx] = down;
+    });
+    var ax = pad.axes[0] || 0, ay = pad.axes[1] || 0;
+    [["padL", ax < -0.5, "ArrowLeft"], ["padR", ax > 0.5, "ArrowRight"],
+     ["padU", ay < -0.5, "ArrowUp"], ["padD", ay > 0.5, "ArrowDown"]].forEach(function (r) {
+      if (r[1] && !padPrev[r[0]]) press(r[2]);
+      if (!r[1] && padPrev[r[0]]) release(r[2]);
+      padPrev[r[0]] = r[1];
+    });
+  }
+  requestAnimationFrame(pollPad);
+})();
+</script>
+</body>
+</html>
