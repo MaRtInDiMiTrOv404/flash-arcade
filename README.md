@@ -1,10 +1,22 @@
-# Flash Arcade — уеб емулатор
+# Flash Arcade — уеб емулатор за Flash игри / web Flash emulator
 
-Три SWF игри (Drago Adventure, Dutchman's Dash, Hobo) в Ruffle емулатора,
-self-hosted, с телефонни контроли и цял екран.
+**▶ Играй на живо / Play live: https://flash-arcade-2is.pages.dev**
 
-- `index.html` — начална страница + плеър
-- `games/*.swf` — оригиналните игри
-- `ruffle/` — Ruffle 0.8.0 web build (MIT / Apache-2.0, лицензите са вътре)
+Браузърен емулатор, който пуска оригиналните SWF игри през **Ruffle 0.8.0** (self-hosted, без CDN — WASM файловете са в repo-то и се сглобяват при build).
 
-Локално: `python3 -m http.server` в тази папка и отвори http://localhost:8000
+## Игри
+- 🐲 Drago Adventure (580×380)
+- 🏃 Dutchman's Dash (600×300)
+- 🥊 Hobo (600×450)
+- Бутон „Качи свой SWF“ за собствени файлове
+
+## Функции
+- Цял екран (fullscreen) с видими тъч контроли, опит за заключване в landscape
+- Телефонни контроли според играта (D-pad + бутони), менютата се тапват като с мишка
+- Клавиатура и физически геймпад (Gamepad API)
+
+## Технологии
+HTML · CSS · Vanilla JavaScript · Ruffle (WASM) · Cloudflare Pages (build: `bash build.sh`, изход `dist`)
+
+## Пускане локално
+`python3 -m http.server` в папката с готовите файлове и отвори http://localhost:8000
