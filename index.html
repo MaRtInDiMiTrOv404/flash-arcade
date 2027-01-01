@@ -75,6 +75,13 @@
     font-size: 22px; font-weight: 800; touch-action: none; user-select: none; -webkit-user-select: none; }
   .tbtn.act { width: 68px; height: 68px; font-size: 17px;
     background: rgba(245,166,35,.65); border-color: rgba(255,210,63,.8); }
+  .tbtn.act.big { width: 88px; height: 88px; font-size: 15px; line-height: 1.15;
+    white-space: pre-line; background: rgba(245,166,35,.8); }
+  .tbtn.act.wide { width: 78px; border-radius: 24px; font-size: 15px; }
+  #actions.grid2 { display: grid; grid-template-columns: repeat(2, auto); gap: 8px; }
+  .dpad.no-up { grid-template-rows: 58px; }
+  .dpad.no-up .up { display: none; }
+  .dpad.no-up .left, .dpad.no-up .down, .dpad.no-up .right { grid-row: 1; }
   .tbtn.held { background: rgba(255,210,63,.85); color: #2a1a00; }
   .dpad .up { grid-column: 2; } .dpad .left { grid-column: 1; grid-row: 2; }
   .dpad .down { grid-column: 2; grid-row: 2; } .dpad .right { grid-column: 3; grid-row: 2; }
@@ -83,6 +90,8 @@
   @media (max-width: 560px) {
     .dpad { grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 52px); }
     .tbtn { width: 52px; height: 52px; } .tbtn.act { width: 62px; height: 62px; }
+    .tbtn.act.big { width: 80px; height: 80px; } .tbtn.act.wide { width: 72px; }
+    .dpad.no-up { grid-template-rows: 52px; }
   }
 </style>
 </head>
@@ -171,11 +180,14 @@ window.RufflePlayer.config = {
   "use strict";
   var GAMES = {
     drago: { title: "🐲 Drago Adventure", url: "games/drago-adventure.swf", ar: "580 / 380",
-      actions: [{ key: "x", label: "🔥 X" }, { key: " ", label: "␣" }],
-      hint: "<b>Контроли:</b> стрелки за движение, <b>X</b> — огън/действие. Менютата се натискат с пръст. Натисни <b>⛶ Цял екран</b> за игра на целия дисплей." },
+      actions: [{ key: "x", label: "🔥 X" }, { key: " ", label: "␣" },
+        { key: "Enter", label: "⏎ Enter", wide: true }, { key: "ArrowDown", label: "▼" }],
+      actionsClass: "grid2",
+      hint: "<b>Контроли:</b> стрелки за движение (▼ има и отдясно), <b>X</b> — огън/действие, <b>⏎ Enter</b> отдясно. Менютата се натискат с пръст. Натисни <b>⛶ Цял екран</b> за игра на целия дисплей." },
     dash: { title: "🏃 Dutchman's Dash", url: "games/dutchmans-dash.swf", ar: "600 / 300",
-      actions: [{ key: " ", label: "★" }],
-      hint: "<b>Контроли:</b> стрелки за движение, <b>Space / ★</b> — скок и специална способност. Менютата се натискат с пръст. Натисни <b>⛶ Цял екран</b> за игра на целия дисплей." },
+      actions: [{ key: " ", label: "★" }, { key: "ArrowUp", label: "▲\nСКОК", big: true }],
+      dpadHideUp: true,
+      hint: "<b>Контроли:</b> ◀ ▼ ▶ отляво, големият <b>▲ СКОК</b> отдясно за десния палец, <b>★ Space</b> — специална способност. Менютата се натискат с пръст. Натисни <b>⛶ Цял екран</b> за игра на целия дисплей." },
     hobo: { title: "🥊 Hobo", url: "games/hobo.swf", ar: "600 / 450",
       actions: [{ key: "a", label: "A 👊" }, { key: "s", label: "S 🦶" }],
       hint: "<b>Контроли:</b> стрелки за движение, <b>A</b> — юмрук, <b>S</b> — ритник, комбота A A S и др. Менютата се натискат с пръст. Натисни <b>⛶ Цял екран</b> за игра на целия дисплей." },
@@ -210,14 +222,14 @@ window.RufflePlayer.config = {
     document.dispatchEvent(ev);
   }
   function press(key, btn) {
-    if (held[key]) return; held[key] = true;
+    held[key] = (held[key] || 0) + 1;
     if (btn) btn.classList.add("held");
-    sendKey(key, true);
+    if (held[key] === 1) sendKey(key, true);
   }
   function release(key, btn) {
-    if (!held[key]) return; held[key] = false;
+    if (!held[key]) return; held[key]--;
     if (btn) btn.classList.remove("held");
-    sendKey(key, false);
+    if (held[key] === 0) sendKey(key, false);
   }
   function bindButton(btn) {
     var key = btn.getAttribute("data-key");
@@ -233,9 +245,12 @@ window.RufflePlayer.config = {
 
   function buildActions(game) {
     actionsBox.innerHTML = "";
+    actionsBox.className = "cluster" + (game.actionsClass ? " " + game.actionsClass : "");
+    document.querySelector(".dpad").classList.toggle("no-up", !!game.dpadHideUp);
     game.actions.forEach(function (a) {
       var b = document.createElement("button");
-      b.className = "tbtn act"; b.textContent = a.label;
+      b.className = "tbtn act" + (a.big ? " big" : "") + (a.wide ? " wide" : "");
+      b.textContent = a.label;
       b.setAttribute("data-key", a.key);
       actionsBox.appendChild(b); bindButton(b);
     });
@@ -266,7 +281,7 @@ window.RufflePlayer.config = {
     window.scrollTo(0, 0);
   }
   function stopGame() {
-    Object.keys(held).forEach(function (k) { if (held[k]) release(k); });
+    Object.keys(held).forEach(function (k) { while (held[k]) release(k); });
     if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
     stage.innerHTML = ""; player = null; current = null;
     playerView.classList.remove("open");
