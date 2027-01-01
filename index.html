@@ -69,15 +69,15 @@
     pointer-events: none; }
   #touch.on { display: flex; }
   .cluster { display: flex; gap: 10px; align-items: flex-end; pointer-events: none; }
-  .dpad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(2, 58px); gap: 6px; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 72px); grid-template-rows: repeat(2, 72px); gap: 7px; }
   /* glass mobile-game buttons */
-  .tbtn { pointer-events: auto; width: 58px; height: 58px; border-radius: 19px;
+  .tbtn { pointer-events: auto; width: 72px; height: 72px; border-radius: 23px;
     border: 1px solid rgba(255,255,255,.38); color: #fff;
     background: linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.06) 55%, rgba(20,14,48,.28));
     -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5);
     box-shadow: 0 8px 20px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.45),
       inset 0 -8px 14px rgba(0,0,0,.22);
-    font-size: 21px; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,.55);
+    font-size: 26px; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,.55);
     touch-action: none; user-select: none; -webkit-user-select: none;
     transition: transform .07s ease, background .07s ease, box-shadow .07s ease; }
   .tbtn.act { width: 66px; height: 66px; border-radius: 50%; font-size: 16px;
@@ -102,25 +102,36 @@
     gap: 8px; justify-items: end; align-items: end; }
   #actions.drago .tbtn.big { grid-column: 1 / -1; justify-self: end; }
   #actions.stagger .tbtn.act:first-child { margin-bottom: 26px; }
-  .dpad.no-up { grid-template-rows: 58px; }
+  .dpad.no-up { grid-template-rows: 72px; }
   .dpad.no-up .up { display: none; }
   .dpad.no-up .left, .dpad.no-up .down, .dpad.no-up .right { grid-row: 1; }
-  .dpad.lr { grid-template-columns: repeat(2, 62px); grid-template-rows: 62px; }
+  .dpad.lr { grid-template-columns: repeat(2, 80px); grid-template-rows: 80px; }
   .dpad.lr .up, .dpad.lr .down { display: none; }
-  .dpad.lr .left { grid-column: 1; grid-row: 1; width: 62px; height: 62px; }
-  .dpad.lr .right { grid-column: 2; grid-row: 1; width: 62px; height: 62px; }
+  .dpad.lr .left { grid-column: 1; grid-row: 1; width: 80px; height: 80px; }
+  .dpad.lr .right { grid-column: 2; grid-row: 1; width: 80px; height: 80px; }
   .dpad .up { grid-column: 2; } .dpad .left { grid-column: 1; grid-row: 2; }
   .dpad .down { grid-column: 2; grid-row: 2; } .dpad .right { grid-column: 3; grid-row: 2; }
   .hint { color: #8d85c4; font-size: 13px; margin-top: 12px; line-height: 1.55; }
   .hint b { color: #cfc8f5; }
   @media (max-width: 560px) {
-    .dpad { grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 52px); }
-    .tbtn { width: 52px; height: 52px; } .tbtn.act { width: 60px; height: 60px; }
+    #touch { padding-left: calc(8px + env(safe-area-inset-left));
+      padding-right: calc(8px + env(safe-area-inset-right)); }
+    .dpad { grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(2, 60px); gap: 5px; }
+    .tbtn { width: 60px; height: 60px; border-radius: 20px; font-size: 24px; }
+    .tbtn.act { width: 60px; height: 60px; }
     .tbtn.act.big { width: 84px; height: 84px; }
     .tbtn.small { min-width: 60px; height: 38px; font-size: 12px; }
-    .dpad.no-up { grid-template-rows: 52px; }
-    .dpad.lr { grid-template-columns: repeat(2, 58px); grid-template-rows: 58px; }
-    .dpad.lr .left, .dpad.lr .right { width: 58px; height: 58px; }
+    .dpad.no-up { grid-template-rows: 60px; }
+    .dpad.lr { grid-template-columns: repeat(2, 70px); grid-template-rows: 70px; }
+    .dpad.lr .left, .dpad.lr .right { width: 70px; height: 70px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .dpad { grid-template-columns: repeat(3, 74px); grid-template-rows: repeat(2, 74px); gap: 7px; }
+    .tbtn { width: 74px; height: 74px; border-radius: 24px; font-size: 27px; }
+    .tbtn.act { width: 66px; height: 66px; } .tbtn.act.big { width: 92px; height: 92px; }
+    .dpad.no-up { grid-template-rows: 74px; }
+    .dpad.lr { grid-template-columns: repeat(2, 82px); grid-template-rows: 82px; }
+    .dpad.lr .left, .dpad.lr .right { width: 82px; height: 82px; }
   }
 </style>
 </head>
