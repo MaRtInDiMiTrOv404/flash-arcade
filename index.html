@@ -70,28 +70,57 @@
   #touch.on { display: flex; }
   .cluster { display: flex; gap: 10px; align-items: flex-end; pointer-events: none; }
   .dpad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(2, 58px); gap: 6px; }
-  .tbtn { pointer-events: auto; width: 58px; height: 58px; border-radius: 50%;
-    border: 1px solid rgba(255,255,255,.4); background: rgba(20,14,48,.55); color: #fff;
-    font-size: 22px; font-weight: 800; touch-action: none; user-select: none; -webkit-user-select: none; }
-  .tbtn.act { width: 68px; height: 68px; font-size: 17px;
-    background: rgba(245,166,35,.65); border-color: rgba(255,210,63,.8); }
-  .tbtn.act.big { width: 88px; height: 88px; font-size: 15px; line-height: 1.15;
-    white-space: pre-line; background: rgba(245,166,35,.8); }
-  .tbtn.act.wide { width: 78px; border-radius: 24px; font-size: 15px; }
-  #actions.grid2 { display: grid; grid-template-columns: repeat(2, auto); gap: 8px; }
+  /* glass mobile-game buttons */
+  .tbtn { pointer-events: auto; width: 58px; height: 58px; border-radius: 19px;
+    border: 1px solid rgba(255,255,255,.38); color: #fff;
+    background: linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.06) 55%, rgba(20,14,48,.28));
+    -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5);
+    box-shadow: 0 8px 20px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.45),
+      inset 0 -8px 14px rgba(0,0,0,.22);
+    font-size: 21px; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,.55);
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    transition: transform .07s ease, background .07s ease, box-shadow .07s ease; }
+  .tbtn.act { width: 66px; height: 66px; border-radius: 50%; font-size: 16px;
+    border-color: rgba(255,220,120,.75);
+    background: linear-gradient(160deg, rgba(255,224,130,.78), rgba(245,166,35,.55) 55%, rgba(180,90,0,.5));
+    box-shadow: 0 10px 24px rgba(0,0,0,.5), 0 0 18px rgba(245,166,35,.35),
+      inset 0 1px 0 rgba(255,255,255,.65), inset 0 -10px 16px rgba(120,50,0,.35);
+    color: #fff8e6; }
+  .tbtn.act.big { width: 92px; height: 92px; font-size: 15px; line-height: 1.15;
+    white-space: pre-line; letter-spacing: .4px;
+    background: linear-gradient(160deg, rgba(255,232,150,.92), rgba(255,180,40,.78) 55%, rgba(220,110,0,.72));
+    box-shadow: 0 12px 28px rgba(0,0,0,.55), 0 0 26px rgba(255,180,40,.5),
+      inset 0 2px 0 rgba(255,255,255,.75), inset 0 -12px 18px rgba(120,50,0,.4); }
+  .tbtn.small { width: auto; min-width: 66px; height: 40px; padding: 0 14px;
+    border-radius: 999px; font-size: 13px; font-weight: 800; letter-spacing: .3px; }
+  .tbtn.held { transform: scale(.93);
+    background: linear-gradient(160deg, rgba(255,240,180,.95), rgba(255,200,60,.9));
+    color: #2a1a00; text-shadow: none;
+    box-shadow: 0 3px 10px rgba(0,0,0,.5), inset 0 2px 8px rgba(120,60,0,.45); }
+  /* Drago right cluster: small Enter/Space on top, ▼ + fire, big jump bottom-right */
+  #actions.drago { display: grid; grid-template-columns: repeat(2, auto);
+    gap: 8px; justify-items: end; align-items: end; }
+  #actions.drago .tbtn.big { grid-column: 1 / -1; justify-self: end; }
+  #actions.stagger .tbtn.act:first-child { margin-bottom: 26px; }
   .dpad.no-up { grid-template-rows: 58px; }
   .dpad.no-up .up { display: none; }
   .dpad.no-up .left, .dpad.no-up .down, .dpad.no-up .right { grid-row: 1; }
-  .tbtn.held { background: rgba(255,210,63,.85); color: #2a1a00; }
+  .dpad.lr { grid-template-columns: repeat(2, 62px); grid-template-rows: 62px; }
+  .dpad.lr .up, .dpad.lr .down { display: none; }
+  .dpad.lr .left { grid-column: 1; grid-row: 1; width: 62px; height: 62px; }
+  .dpad.lr .right { grid-column: 2; grid-row: 1; width: 62px; height: 62px; }
   .dpad .up { grid-column: 2; } .dpad .left { grid-column: 1; grid-row: 2; }
   .dpad .down { grid-column: 2; grid-row: 2; } .dpad .right { grid-column: 3; grid-row: 2; }
   .hint { color: #8d85c4; font-size: 13px; margin-top: 12px; line-height: 1.55; }
   .hint b { color: #cfc8f5; }
   @media (max-width: 560px) {
     .dpad { grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 52px); }
-    .tbtn { width: 52px; height: 52px; } .tbtn.act { width: 62px; height: 62px; }
-    .tbtn.act.big { width: 80px; height: 80px; } .tbtn.act.wide { width: 72px; }
+    .tbtn { width: 52px; height: 52px; } .tbtn.act { width: 60px; height: 60px; }
+    .tbtn.act.big { width: 84px; height: 84px; }
+    .tbtn.small { min-width: 60px; height: 38px; font-size: 12px; }
     .dpad.no-up { grid-template-rows: 52px; }
+    .dpad.lr { grid-template-columns: repeat(2, 58px); grid-template-rows: 58px; }
+    .dpad.lr .left, .dpad.lr .right { width: 58px; height: 58px; }
   }
 </style>
 </head>
@@ -180,19 +209,22 @@ window.RufflePlayer.config = {
   "use strict";
   var GAMES = {
     drago: { title: "🐲 Drago Adventure", url: "games/drago-adventure.swf", ar: "580 / 380",
-      actions: [{ key: "x", label: "🔥 X" }, { key: " ", label: "␣" },
-        { key: "Enter", label: "⏎ Enter", wide: true }, { key: "ArrowDown", label: "▼" }],
-      actionsClass: "grid2",
-      hint: "<b>Контроли:</b> стрелки за движение (▼ има и отдясно), <b>X</b> — огън/действие, <b>⏎ Enter</b> отдясно. Менютата се натискат с пръст. Натисни <b>⛶ Цял екран</b> за игра на целия дисплей." },
+      actions: [{ key: "Enter", label: "⏎ Enter", small: true }, { key: " ", label: "␣ Space", small: true },
+        { key: "ArrowDown", label: "▼" }, { key: "x", label: "🔥 X" },
+        { key: "ArrowUp", label: "▲\nСКОК", big: true }],
+      actionsClass: "drago", dpadMode: "lr", padActions: ["x", " "],
+      hint: "<b>Контроли:</b> ◀ ▶ отляво, големият <b>▲ СКОК</b> отдясно долу за десния палец, <b>🔥 X</b> огън и <b>▼</b> до него, малки <b>⏎ Enter</b> и <b>␣ Space</b> отгоре вдясно. Менютата се натискат с пръст. Натисни <b>⛶ Цял екран</b> за игра на целия дисплей." },
     dash: { title: "🏃 Dutchman's Dash", url: "games/dutchmans-dash.swf", ar: "600 / 300",
       actions: [{ key: " ", label: "★" }, { key: "ArrowUp", label: "▲\nСКОК", big: true }],
-      dpadHideUp: true,
+      dpadMode: "no-up", padActions: [" ", "ArrowUp"],
       hint: "<b>Контроли:</b> ◀ ▼ ▶ отляво, големият <b>▲ СКОК</b> отдясно за десния палец, <b>★ Space</b> — специална способност. Менютата се натискат с пръст. Натисни <b>⛶ Цял екран</b> за игра на целия дисплей." },
     hobo: { title: "🥊 Hobo", url: "games/hobo.swf", ar: "600 / 450",
       actions: [{ key: "a", label: "A 👊" }, { key: "s", label: "S 🦶" }],
+      actionsClass: "stagger", padActions: ["a", "s"],
       hint: "<b>Контроли:</b> стрелки за движение, <b>A</b> — юмрук, <b>S</b> — ритник, комбота A A S и др. Менютата се натискат с пръст. Натисни <b>⛶ Цял екран</b> за игра на целия дисплей." },
     custom: { title: "📂 Твоят SWF", url: null, ar: "4 / 3",
-      actions: [{ key: " ", label: "␣" }, { key: "Enter", label: "⏎" }],
+      actions: [{ key: " ", label: "␣ Space", small: true }, { key: "Enter", label: "⏎ Enter", small: true }],
+      padActions: [" ", "Enter"],
       hint: "<b>Контроли:</b> стрелки + Space/Enter от тъч бутоните, или клавиатура. Менютата се натискат с пръст." }
   };
   var KEYCODES = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40,
@@ -246,10 +278,12 @@ window.RufflePlayer.config = {
   function buildActions(game) {
     actionsBox.innerHTML = "";
     actionsBox.className = "cluster" + (game.actionsClass ? " " + game.actionsClass : "");
-    document.querySelector(".dpad").classList.toggle("no-up", !!game.dpadHideUp);
+    var dp = document.querySelector(".dpad");
+    dp.classList.toggle("no-up", game.dpadMode === "no-up");
+    dp.classList.toggle("lr", game.dpadMode === "lr");
     game.actions.forEach(function (a) {
       var b = document.createElement("button");
-      b.className = "tbtn act" + (a.big ? " big" : "") + (a.wide ? " wide" : "");
+      b.className = "tbtn" + (a.small ? " small" : " act") + (a.big ? " big" : "");
       b.textContent = a.label;
       b.setAttribute("data-key", a.key);
       actionsBox.appendChild(b); bindButton(b);
@@ -330,10 +364,10 @@ window.RufflePlayer.config = {
     for (var i = 0; i < pads.length; i++) if (pads[i]) { pad = pads[i]; break; }
     if (!pad) return;
     var map = Object.assign({}, padMap);
-    if (current) {
-      if (current.actions[0]) map[0] = current.actions[0].key;      // A
-      if (current.actions[1]) map[2] = current.actions[1].key;      // X
-      map[1] = current.actions[0] ? current.actions[0].key : " ";   // B
+    if (current && current.padActions) {
+      map[0] = current.padActions[0];                               // A
+      if (current.padActions[1]) map[2] = current.padActions[1];    // X
+      map[1] = current.padActions[0];                               // B
     }
     Object.keys(map).forEach(function (idx) {
       var down = !!(pad.buttons[idx] && pad.buttons[idx].pressed);
